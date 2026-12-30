@@ -1,0 +1,4 @@
+posts/*/reel.mp4
+builder/out/
+__pycache__/
+*.pyc
