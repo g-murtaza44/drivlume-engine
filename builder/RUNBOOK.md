@@ -54,7 +54,11 @@ Never write about governors, states, governments, ministers, presidents, politic
 scripts/safe.py hard-blocks these words at posting time (the reel is skipped), so a political reel is a wasted slot: check before building.
 
 
-## REPO + VIDEO RULES (since 31 Dec 2026, after the old repo was disabled by GitHub)
-- Repo is g-murtaza44/drivlume-engine. Never commit reel.mp4 or any video/image output (gitignored).
-- After build.py, run `python3 scripts/upload.py` to upload new reels to the `queue` release, then commit posts/ (text files only) and builder/used.txt.
-- Never add workflows that trigger themselves or run long. Posting is only via post.yml on its fixed schedule.
+## REPO + POSTING (since 31 Dec 2026, after the old repo was disabled by GitHub)
+- Repo: g-murtaza44/drivlume-engine. GitHub Actions are NOT used (account Actions are blocked). Never add workflows.
+- Posting is done by the Cloudflare Worker "drivlume-poster" (worker/worker.js): 5 short cron runs a day, one reel per run.
+  It reads queue.json + posts/<name>/*.txt from this repo and the video from the release asset queue/<name>.mp4.
+- Never commit reel.mp4 or any video/image output (gitignored).
+- After build.py: run `python3 scripts/upload.py` (uploads new reels to the `queue` release, appends them to queue.json, deletes assets of posted reels). Then commit posts/ (text only), queue.json and builder/used.txt and push.
+- Count unposted reels as: names in queue.json not in https://drivlume-poster.ghulammurtaza-wa.workers.dev/posted
+- Poster run log: https://drivlume-poster.ghulammurtaza-wa.workers.dev/runs
