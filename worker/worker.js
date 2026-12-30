@@ -1,5 +1,6 @@
 // Drivlume poster on Cloudflare Workers (free plan).
 // Cron: 5 short runs a day (PKT 9:17, 12:17, 15:17, 18:17, 21:17). Each run posts at most one reel, then exits.
+// Cron 47 23 * * * (04:47 PKT): collect stats of the last 40 reels into KV, served at /stats.
 // Queue: queue.json + posts/<name>/*.txt in the public repo g-murtaza44/drivlume-engine.
 // Videos: uploaded by the builder to KV (PUT /upload/<name>, header x-key = UPLOAD_KEY), served at /v/<name>.mp4,
 // deleted from KV right after posting. Posted state + run log live in KV (binding STATE).
@@ -126,6 +127,26 @@ async function postOne(env, log) {
   log.push("Queue empty, nothing to post.");
 }
 
+// Daily stats: last 40 reels with views, reach, shares, saves, likes, comments, time, hashtags -> KV "stats".
+async function collectStats(env) {
+  const T = env.IG_TOKEN;
+  const m = await api(G, "GET", `${IGID}/media`, { fields: "id,caption,like_count,comments_count,timestamp,media_product_type", limit: 40, access_token: T });
+  const rows = [];
+  for (const x of m.data || []) {
+    const r = { id: x.id, time: x.timestamp, likes: x.like_count || 0, comments: x.comments_count || 0, tags: ((x.caption || "").match(/#\w+/g) || []).join(" "), hook: (x.caption || "").split("\n")[0].slice(0, 90) };
+    try {
+      const ins = await api(G, "GET", `${x.id}/insights`, { metric: "views,reach,shares,saved", access_token: T });
+      for (const d of ins.data || []) r[d.name] = d.values?.[0]?.value ?? "";
+    } catch (e) { r.err = "no insights"; }
+    rows.push(r);
+  }
+  const posted = JSON.parse((await env.STATE.get("posted")) || "[]");
+  const byId = Object.fromEntries(posted.map((p) => [p.id, p.name]));
+  rows.forEach((r) => { if (byId[r.id]) r.name = byId[r.id]; });
+  await env.STATE.put("stats", JSON.stringify({ at: new Date().toISOString(), rows }));
+  return rows.length;
+}
+
 async function run(env) {
   const log = [];
   try { await postOne(env, log); } catch (e) { log.push("ERROR " + e.message); }
@@ -137,7 +158,10 @@ async function run(env) {
 }
 
 export default {
-  async scheduled(event, env, ctx) { ctx.waitUntil(run(env)); },
+  async scheduled(event, env, ctx) {
+    if (event.cron === "47 23 * * *") ctx.waitUntil(collectStats(env).catch((e) => console.log("stats failed", e.message)));
+    else ctx.waitUntil(run(env));
+  },
   async fetch(req, env) {
     const u = new URL(req.url);
     const j = (x) => new Response(JSON.stringify(x, null, 1), { headers: { "content-type": "application/json" } });
@@ -155,6 +179,7 @@ export default {
       return j({ ok: true, name });
     }
     if (u.pathname === "/videos") return j((await env.STATE.list({ prefix: "m:" })).keys.map((k) => k.name.slice(2)));
+    if (u.pathname === "/stats") return j(JSON.parse((await env.STATE.get("stats")) || "{}"));
     if (u.pathname === "/posted") return j(JSON.parse((await env.STATE.get("posted")) || "[]"));
     if (u.pathname === "/runs") return j(JSON.parse((await env.STATE.get("runs")) || "[]"));
     if (u.pathname === "/check") {

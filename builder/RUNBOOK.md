@@ -62,3 +62,13 @@ scripts/safe.py hard-blocks these words at posting time (the reel is skipped), s
 - After build.py: run `DRIVLUME_UPLOAD_KEY=<key from your task prompt> python3 scripts/upload.py` (uploads new reels to the poster and appends them to queue.json). Never write the key into any file or commit. Then commit posts/ (text only), queue.json and builder/used.txt and push.
 - Count unposted reels as: names in queue.json not in https://drivlume-poster.ghulammurtaza-wa.workers.dev/posted
 - Poster run log: https://drivlume-poster.ghulammurtaza-wa.workers.dev/runs
+
+## LEARNING LOOP (every 2nd day, silent, done by the builder run)
+GM wants Drivlume improved continuously from data, every 2 days, with NO reports to him.
+- At the start of every builder run, read the date of the last "### Learning" entry in builder/LESSONS.md. If it is 2 or more days old (or missing), do the learning step before building:
+  1. Read https://drivlume-poster.ghulammurtaza-wa.workers.dev/stats (views, reach, shares, saved, likes, comments, time, tags, hook per reel; name = our post folder when known) and /runs.
+  2. Compare the best and worst reels: topic/brand, news vs classic, hook style (first line, big number), posting slot (PKT hour), hashtags. Use views first, then shares and saves. Only call something a pattern if at least 2 reels show it; mark small samples as weak.
+  3. Pick 1-2 concrete changes for the next 2 days (e.g. more of a brand/topic type, a hook style, swap a weak hashtag, try a better slot). One change at a time per variable so the effect is readable.
+  4. Write a short dated "### Learning <date>" entry in LESSONS.md: numbers (avg views last 2 days vs previous), what worked, what changes now, and the result of the previous change. Apply the changes in this run's reels.
+  5. Posting times live in worker cron (17 4,7,10,13,16 UTC). If a slot change is clearly better, write it in LESSONS as a recommendation; do not change the worker yourself.
+- Never message GM about learning. GM reads Instagram insights himself and asks when he wants.
