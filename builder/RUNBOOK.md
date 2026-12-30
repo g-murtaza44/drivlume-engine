@@ -57,8 +57,8 @@ scripts/safe.py hard-blocks these words at posting time (the reel is skipped), s
 ## REPO + POSTING (since 31 Dec 2026, after the old repo was disabled by GitHub)
 - Repo: g-murtaza44/drivlume-engine. GitHub Actions are NOT used (account Actions are blocked). Never add workflows.
 - Posting is done by the Cloudflare Worker "drivlume-poster" (worker/worker.js): 5 short cron runs a day, one reel per run.
-  It reads queue.json + posts/<name>/*.txt from this repo and the video from the release asset queue/<name>.mp4.
+  It reads queue.json + posts/<name>/*.txt from this repo; videos are stored in the poster's KV and deleted after posting.
 - Never commit reel.mp4 or any video/image output (gitignored).
-- After build.py: run `python3 scripts/upload.py` (uploads new reels to the `queue` release, appends them to queue.json, deletes assets of posted reels). Then commit posts/ (text only), queue.json and builder/used.txt and push.
+- After build.py: run `DRIVLUME_UPLOAD_KEY=<key from your task prompt> python3 scripts/upload.py` (uploads new reels to the poster and appends them to queue.json). Never write the key into any file or commit. Then commit posts/ (text only), queue.json and builder/used.txt and push.
 - Count unposted reels as: names in queue.json not in https://drivlume-poster.ghulammurtaza-wa.workers.dev/posted
 - Poster run log: https://drivlume-poster.ghulammurtaza-wa.workers.dev/runs

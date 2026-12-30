@@ -1,14 +1,15 @@
 // Drivlume poster on Cloudflare Workers (free plan).
 // Cron: 5 short runs a day (PKT 9:17, 12:17, 15:17, 18:17, 21:17). Each run posts at most one reel, then exits.
-// Queue: queue.json + posts/<name>/*.txt in the public repo g-murtaza44/drivlume-engine;
-// video: release asset "queue/<name>.mp4". Posted state lives in KV (binding STATE).
-// Secrets: IG_TOKEN (never-expiring page token), THREADS_TOKEN (long-lived, refreshed weekly into KV).
+// Queue: queue.json + posts/<name>/*.txt in the public repo g-murtaza44/drivlume-engine.
+// Videos: uploaded by the builder to KV (PUT /upload/<name>, header x-key = UPLOAD_KEY), served at /v/<name>.mp4,
+// deleted from KV right after posting. Posted state + run log live in KV (binding STATE).
+// Secrets: IG_TOKEN (never-expiring page token), THREADS_TOKEN (long-lived, refreshed weekly into KV), UPLOAD_KEY.
 
 const G = "https://graph.facebook.com/v27.0";
 const TH = "https://graph.threads.net/v1.0";
 const IGID = "17841472809833189";
 const RAW = "https://raw.githubusercontent.com/g-murtaza44/drivlume-engine/main/";
-const REL = "https://github.com/g-murtaza44/drivlume-engine/releases/download/queue/";
+const SELF = "https://drivlume-poster.ghulammurtaza-wa.workers.dev";
 const BAD = /governor|government|\bgov\.|minister|president|politic|\blaws?\b|legislat|lawmaker|senat|congress|parliament|tariff|trump|biden|harris|modi|putin|xi jinping|election|\bvot(e|ing)\b|white house|kremlin|sanction|tax credit|\bfederal\b|\bstate (law|government|of)\b|every state|\bstates?\b(?= (copy|ban|pass))|regulator|\bbans?\b|\bbanned\b|\bbanning\b|policy|policies|subsid|\bwar\b|military|protest|\bparty\b/i;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -29,11 +30,8 @@ async function raw(path) {
   return r.ok ? (await r.text()).trim() : "";
 }
 
-async function videoUrl(name) {
-  const r = await fetch(REL + name + ".mp4", { method: "HEAD", redirect: "manual" });
-  if (r.status >= 300 && r.status < 400) return r.headers.get("location");
-  if (r.ok) return REL + name + ".mp4";
-  return null;
+async function videoUrl(env, name) {
+  return (await env.STATE.get("m:" + name)) ? `${SELF}/v/${encodeURIComponent(name)}.mp4` : null;
 }
 
 function cap5(c) {
@@ -82,7 +80,7 @@ async function postOne(env, log) {
     const rep = await raw(`posts/${name}/threads_reply.txt`);
     if (!caption) { log.push(`skip ${name}: no caption`); continue; }
     if (BAD.test([caption, thr, rep].join(" "))) { log.push(`skip ${name}: politics`); done.add(name); continue; }
-    const v = await videoUrl(name);
+    const v = await videoUrl(env, name);
     if (!v) { log.push(`skip ${name}: no video yet`); continue; }
     const mood = await raw(`posts/${name}/mood.txt`);
     const T = env.IG_TOKEN;
@@ -102,14 +100,14 @@ async function postOne(env, log) {
 
     // Story (never fails the run)
     try {
-      const s = await api(G, "POST", `${IGID}/media`, { media_type: "STORIES", video_url: (await videoUrl(name)) || v, access_token: T });
+      const s = await api(G, "POST", `${IGID}/media`, { media_type: "STORIES", video_url: v, access_token: T });
       if (await waitFinished(G, s.id, T, 6, 15000)) { await api(G, "POST", `${IGID}/media_publish`, { creation_id: s.id, access_token: T }); log.push("STORY ok"); }
     } catch (e) { log.push("story failed: " + e.message); }
 
     // Threads post + reply (never fails the run)
     try {
       const tk = await threadsToken(env);
-      const t = await api(TH, "POST", "me/threads", { media_type: "VIDEO", video_url: (await videoUrl(name)) || v, text: (thr || caption).slice(0, 500), access_token: tk });
+      const t = await api(TH, "POST", "me/threads", { media_type: "VIDEO", video_url: v, text: (thr || caption).slice(0, 500), access_token: tk });
       if (await waitFinished(TH, t.id, tk, 6, 15000)) {
         const tp = await api(TH, "POST", "me/threads_publish", { creation_id: t.id, access_token: tk });
         log.push("THREADS ok");
@@ -122,6 +120,7 @@ async function postOne(env, log) {
         }
       }
     } catch (e) { log.push("threads failed: " + e.message); }
+    await env.STATE.delete("v:" + name); await env.STATE.delete("m:" + name);
     return;
   }
   log.push("Queue empty, nothing to post.");
@@ -142,6 +141,20 @@ export default {
   async fetch(req, env) {
     const u = new URL(req.url);
     const j = (x) => new Response(JSON.stringify(x, null, 1), { headers: { "content-type": "application/json" } });
+    if (u.pathname.startsWith("/v/")) {
+      const name = decodeURIComponent(u.pathname.slice(3).replace(/\.mp4$/, ""));
+      const b = await env.STATE.get("v:" + name, { type: "stream" });
+      return b ? new Response(b, { headers: { "content-type": "video/mp4" } }) : new Response("not found", { status: 404 });
+    }
+    if (u.pathname.startsWith("/upload/") && req.method === "PUT") {
+      if (!env.UPLOAD_KEY || req.headers.get("x-key") !== env.UPLOAD_KEY) return new Response("forbidden", { status: 403 });
+      const name = decodeURIComponent(u.pathname.slice(8));
+      if (!/^[A-Za-z0-9_\-]+$/.test(name)) return new Response("bad name", { status: 400 });
+      await env.STATE.put("v:" + name, await req.arrayBuffer());
+      await env.STATE.put("m:" + name, new Date().toISOString());
+      return j({ ok: true, name });
+    }
+    if (u.pathname === "/videos") return j((await env.STATE.list({ prefix: "m:" })).keys.map((k) => k.name.slice(2)));
     if (u.pathname === "/posted") return j(JSON.parse((await env.STATE.get("posted")) || "[]"));
     if (u.pathname === "/runs") return j(JSON.parse((await env.STATE.get("runs")) || "[]"));
     if (u.pathname === "/check") {
