@@ -166,3 +166,7 @@ hondatakata	https://images.unsplash.com/photo-1669622387977-7577dbb1791b	In Nov 
 murcielago	https://images.unsplash.com/photo-1648516083827-bf486d43ffef	From 2001 to 2010 Lamborghini built 4,099 Murciélagos, the last one an orange SV in May 2010.
 koenigval	https://images.unsplash.com/photo-1632993950427-44e4c8f90023	In Nov 2026 a new investment valued Koenigsegg at about €1.3 billion, Bloomberg reports.
 rivianr2	https://images.unsplash.com/photo-1667137092088-4215666af77d	In Nov 2026 MotorTrend named the Rivian R2 its 2027 SUV of the Year, picked from 32 contenders.
+denzaring	https://images.unsplash.com/photo-1772772876593-9d54e5f05a5b	The Nürburgring confirmed Denza Z Racing took the EV lap record from Porsche Taycan Turbo GT by 4.569 s.
+galahad	https://images.unsplash.com/photo-1770884570038-186909294178	German exhaust maker Grail is turning the Lamborghini Revuelto into a 42-unit hypercar called Galahad.
+euev33	https://images.unsplash.com/photo-1669881241841-8342fd0d465a	In Nov 2026 electric cars were Europe's No.1 powertrain for the first time, with 33.5% of new cars.
+gt350voodoo	https://images.unsplash.com/photo-1625231334168-35067f8853ed	The Shelby GT350 used a flat-plane crank 5.2L Voodoo V8 that revved to 8,250 rpm.
