@@ -170,3 +170,8 @@ denzaring	https://images.unsplash.com/photo-1772772876593-9d54e5f05a5b	The Nürb
 galahad	https://images.unsplash.com/photo-1770884570038-186909294178	German exhaust maker Grail is turning the Lamborghini Revuelto into a 42-unit hypercar called Galahad.
 euev33	https://images.unsplash.com/photo-1669881241841-8342fd0d465a	In Nov 2026 electric cars were Europe's No.1 powertrain for the first time, with 33.5% of new cars.
 gt350voodoo	https://images.unsplash.com/photo-1625231334168-35067f8853ed	The Shelby GT350 used a flat-plane crank 5.2L Voodoo V8 that revved to 8,250 rpm.
+skylinev38	https://images.unsplash.com/photo-1743386146703-c17dc107dba5	Nissan revealed the new Skyline with a twin-turbo V6, rear-wheel drive and a 6-speed manual.
+svjrecord	https://images.unsplash.com/photo-1745736361226-c413156048e0	A 2021 Lamborghini Aventador SVJ Roadster sold for $1.21 million, a new auction record for the model.
+mazda3sr	https://images.unsplash.com/photo-1684734184331-439ade2d8f84	Mazda revealed the Spirit Racing 3, its first hot-hatch hint since the Mazdaspeed3 ended in 2013.
+viperv10	https://images.unsplash.com/photo-1656686242348-92fb7503ca73	The Dodge Viper started with an 8.0L V10 in 1992 and ended with an 8.4L V10 in 2017.
+p1hybrid	https://images.unsplash.com/photo-1516298252535-cf2ac5147f9b	McLaren built just 375 P1s, a hybrid hypercar with 903 hp from a twin-turbo V8 and an electric motor.
