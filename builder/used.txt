@@ -178,3 +178,6 @@ p1hybrid	https://images.unsplash.com/photo-1516298252535-cf2ac5147f9b	McLaren bu
 performante652	https://images.unsplash.com/photo-1566009887206-05bb2cd4b283	In Oct 2016 the Huracán Performante lapped the Nürburgring in 6:52.01, a production car record then.
 huracansto	https://images.unsplash.com/photo-1707399720709-cd14e30d5e3a	The Huracán STO was a road-legal racer with 640 hp, rear-wheel drive and a V10 that needed no turbos.
 morizorr	https://global.toyota/pages/news/images/2026/12/24/1330_TAS/20261224_01_02_s.jpg	Toyota will reveal the GR Corolla MORIZO RR at Tokyo Auto Salon on 15 Jan 2027.
+neveraend71	https://motorillustrated.com/wp-content/uploads/2026/12/Rimac-Automobili-Nevera-and-Nevera-R-production-end-4.jpg	Rimac has built its final Nevera. Only 71 were made, far below the 190 first planned.
+crosstrektb	https://cdn.motor1.com/images/mgl/L36GoL/s1/2027-subaru-crosstrek-tb.jpg	Subaru's Crosstrek tb gets a 1.8-litre turbo, a hood scoop and all-wheel drive, with Japan orders from late Jan.
+laferrari499	https://images.unsplash.com/photo-1654442595371-891daed0b8ba	Ferrari built 499 LaFerrari coupes, its first hybrid hypercar, with a V12 and electric motor making 950 hp.
