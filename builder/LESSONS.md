@@ -32,3 +32,4 @@
 - New repo drivlume-engine: fixed cron schedule, one short run per slot, exits on empty queue, videos only in the `queue` release and deleted after posting. Never go back to loops or committing videos.
 - Also learned: when the queue ran empty on 11 Dec nobody noticed for days. Builder must alert GM if it cannot push.
 - 31 Dec 2026: Cloudflare returns 403 to Python's default urllib User-Agent; upload.py now sends a curl UA. Also: the template needs PORTRAIT photos (landscape leaves the lower half black). Wikimedia API was rate-limited (429) from the session, Unsplash portrait search pages worked.
+- 1 Jan 2027: Skyline news reel used an R34 photo; a follower pointed it out. Same flaw in Denza (Taycan photo), Galahad (Revuelto photo), Mazda Spirit Racing 3 (plain Mazda3). New rule in RUNBOOK: photo must be the exact news car, official press photos first, else skip.

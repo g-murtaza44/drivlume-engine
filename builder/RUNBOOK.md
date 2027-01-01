@@ -72,3 +72,8 @@ GM wants Drivlume improved continuously from data, every 2 days, with NO reports
   4. Write a short dated "### Learning <date>" entry in LESSONS.md: numbers (avg views last 2 days vs previous), what worked, what changes now, and the result of the previous change. Apply the changes in this run's reels.
   5. Posting times live in worker cron (17 4,7,10,13,16 UTC). If a slot change is clearly better, write it in LESSONS as a recommendation; do not change the worker yourself.
 - Never message GM about learning. GM reads Instagram insights himself and asks when he wants.
+
+## PHOTO MUST MATCH THE NEWS CAR (since 1 Jan 2027, GM approved)
+- A news reel shows ONLY the exact car the news is about. Never a "base car", an older generation or a rival with a "Pictured:" note (a follower caught the R34 used for the new Skyline reel).
+- Source for new/news cars: the maker's official press/media site (e.g. Nissan, Mazda, Lamborghini, Porsche newsroom). Credit as "Photo: <Maker>". Then Unsplash (website search, portrait) or Wikimedia Commons.
+- If no real photo of the exact car is found, SKIP the story. Classic reels need the exact model and generation too.
