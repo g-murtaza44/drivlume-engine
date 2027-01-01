@@ -5,12 +5,18 @@ from PIL import Image,ImageFilter,ImageChops
 W,H=2160,3840;COL=np.array((198,240,60),np.float32)
 def build(job,out):
     src=Image.open(job['photo']).convert('RGB');cut=Image.open(job['cut']).convert('RGBA').resize(src.size)
-    s=W/src.width;ph=round(src.height*s);oy=job.get('oy',0)
+    land=src.width>src.height*1.05
+    if land:  # landscape press photo: crop to 4:5 around the car, place lower, fade top and bottom
+        cw=min(src.width,round(src.width*job.get('crop',1.0)));cx=job.get('cx',0.5);x0=max(0,min(src.width-cw,round(src.width*cx-cw/2)))
+        src=src.crop((x0,0,x0+cw,src.height));cut=cut.crop((x0,0,x0+cw,cut.height))
+    s=W/src.width;ph=round(src.height*s);oy=job.get('oy',780 if land else 0)
     sp=src.resize((W,ph),Image.LANCZOS);ca_=cut.split()[3].resize((W,ph),Image.LANCZOS)
     can=Image.new('RGB',(W,H),(6,6,6));can.paste(sp,(0,oy))
     if oy+ph<H:  # fade photo bottom into black (no blur)
         g=np.array(can).astype(np.float32);y0=oy+ph-500
         t=np.clip((np.arange(H)-y0)/500,0,1)[:,None,None];g=g*(1-t)+6*t;can=Image.fromarray(g.astype(np.uint8))
+    if oy>0:  # fade photo top into black
+        g=np.array(can).astype(np.float32);t=np.clip((np.arange(H)-oy)/360,0,1)[:,None,None];g=g*t+6*(1-t);can=Image.fromarray(g.astype(np.uint8))
     al=Image.new('L',(W,H));al.paste(ca_,(0,oy));ca=np.array(al).astype(np.float32)/255
     rows=np.where((ca>0.5).sum(1)>40)[0];top=rows[0];cols=np.where(ca[top:top+120].sum(0)>5)[0];cx=int(cols.mean())
     k=job['k'];fs=job.get('fs',400 if len(job['num'])<7 else 320)

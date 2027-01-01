@@ -29,7 +29,7 @@ def fetch(it):
     from PIL import Image
     k=it['key'];d=os.path.join(OUT,k);os.makedirs(d,exist_ok=True);f=os.path.join(d,'orig.jpg')
     for _ in range(3):
-        subprocess.run(['curl','-s','--max-time','120','-o',f,it['photo'].split('?')[0]+'?w=2160&q=90&fm=jpg'])
+        subprocess.run(['curl','-s','--max-time','120','-o',f,(it['photo'].split('?')[0]+'?w=2160&q=90&fm=jpg') if 'unsplash.com' in it['photo'] else it['photo'],'-A','Mozilla/5.0 drivlume'])
         try: Image.open(f).verify();break
         except Exception: pass
     return k
@@ -50,7 +50,7 @@ def prep(it):
 def one(it):
     from mkp import build
     d=os.path.join(OUT,it['key']);job=dict(k='b_'+it['key'],photo=d+'/photo.jpg',cut=d+'/cut.png',num=it['num'],text=hl(it['text']))
-    for o in('front','dim','overlap','oy','fs','tag'):
+    for o in('front','dim','overlap','oy','fs','tag','cx','crop'):
         if o in it: job[o]=it[o]
     build(job,d);return it['key']
 def main():

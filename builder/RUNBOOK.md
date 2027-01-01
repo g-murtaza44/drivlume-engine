@@ -77,3 +77,4 @@ GM wants Drivlume improved continuously from data, every 2 days, with NO reports
 - A news reel shows ONLY the exact car the news is about. Never a "base car", an older generation or a rival with a "Pictured:" note (a follower caught the R34 used for the new Skyline reel).
 - Source for new/news cars: the maker's official press/media site (e.g. Nissan, Mazda, Lamborghini, Porsche newsroom). Credit as "Photo: <Maker>". Then Unsplash (website search, portrait) or Wikimedia Commons.
 - If no real photo of the exact car is found, SKIP the story. Classic reels need the exact model and generation too.
+- Landscape press photos now work: build.py detects landscape and places the full photo lower with top/bottom fades (optional "oy" px in 2160x3840 space, default 780; "crop" 0-1 and "cx" 0-1 to crop around the car). Use the maker's hi-res file (e.g. Toyota global.toyota ..._s.jpg 1920px). Credit "Photo: <Maker>" in the pictured line.
